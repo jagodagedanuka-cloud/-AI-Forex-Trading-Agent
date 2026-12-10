@@ -21,7 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
       - name: Create signing key (or use secrets)
-        working-directory: android
+        working-directory: android/app
         run: |
           if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.jks
           else keytool -genkeypair -v -keystore release.jks -alias afa -keyalg RSA -keysize 2048 -validity 10000 -storepass changeit -keypass changeit -dname "CN=AI Forex Agent"; fi
