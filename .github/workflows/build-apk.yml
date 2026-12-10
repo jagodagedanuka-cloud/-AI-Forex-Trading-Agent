@@ -1,0 +1,44 @@
+name: Build Android APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r backend/requirements.txt
+      - run: cd backend && python -m pytest tests -q
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Create signing key (or use secrets)
+        working-directory: android
+        run: |
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > release.jks
+          else keytool -genkeypair -v -keystore release.jks -alias afa -keyalg RSA -keysize 2048 -validity 10000 -storepass changeit -keypass changeit -dname "CN=AI Forex Agent"; fi
+      - name: Unit tests + debug + release
+        working-directory: android
+        env:
+          KEYSTORE_PATH: release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'changeit' }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'afa' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'changeit' }}
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --no-daemon
+      - name: Verify package
+        run: |
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt2 dump badging android/app/build/outputs/apk/release/app-release.apk | head -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release.apk

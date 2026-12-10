@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+backend/.env
+backend/*.db
+backend/settings.json
+backend/certs/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks

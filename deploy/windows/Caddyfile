@@ -1,0 +1,4 @@
+# Automatic Let's Encrypt HTTPS. Replace the host with your domain (DNS A record -> VPS IP). Run: caddy run --config Caddyfile
+agent.example.com {
+    reverse_proxy 127.0.0.1:8000
+}

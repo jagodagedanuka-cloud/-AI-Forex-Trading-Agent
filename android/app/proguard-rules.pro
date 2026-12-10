@@ -1,0 +1,7 @@
+-keepattributes *Annotation*, Signature, InnerClasses
+-keep class kotlinx.serialization.** { *; }
+-dontwarn okhttp3.**
+-dontwarn retrofit2.**
+-keep class com.smarttrading.aiforexagent.data.** { *; }
+-keep class androidx.room.** { *; }
+-dontwarn com.google.errorprone.annotations.**
